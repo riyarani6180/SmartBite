@@ -1,0 +1,272 @@
+
+.discovery-page {
+  padding: 35px 6%;
+  background: #fffaf6;
+  min-height: 100vh;
+}
+
+.discovery-hero {
+  background: linear-gradient(120deg, #fff0e3, #ffe0c2);
+  padding: 55px 30px;
+  text-align: center;
+  border-radius: 20px;
+}
+
+.discovery-hero > span {
+  color: #e66b12;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.discovery-hero h1 {
+  font-size: 38px;
+  margin: 15px 0;
+}
+
+.discovery-hero p {
+  color: #666;
+  margin-bottom: 25px;
+}
+
+.discovery-hero input {
+  width: min(500px, 90%);
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.discovery-content {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 30px;
+  margin-top: 35px;
+}
+
+.filter-panel {
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+  height: fit-content;
+  box-shadow: 0 3px 15px #0000000d;
+}
+
+.filter-panel h2 {
+  margin-bottom: 25px;
+}
+
+.filter-panel label {
+  display: block;
+  font-weight: 600;
+  margin: 20px 0 9px;
+}
+
+.filter-panel select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+}
+
+.filter-panel input[type="range"] {
+  width: 100%;
+  accent-color: #fc8019;
+}
+
+.reset-btn {
+  width: 100%;
+  margin-top: 25px;
+  padding: 12px;
+  background: #fff0e5;
+  color: #e66b12;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.results-heading {
+  margin-bottom: 20px;
+}
+
+.results-heading p {
+  color: #777;
+  margin-top: 5px;
+}
+
+.discovery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.discovery-card {
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 3px 15px #0000000d;
+  transition: transform 0.2s;
+}
+
+.discovery-card:hover {
+  transform: translateY(-5px);
+}
+
+.food-emoji {
+  height: 135px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #fff0e5;
+  font-size: 65px;
+}
+
+.discovery-card-details {
+  padding: 17px;
+}
+
+.discovery-card-details > span {
+  color: #e66b12;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.discovery-card-details h3 {
+  margin: 8px 0;
+}
+
+.discovery-card-details p {
+  color: #777;
+  font-size: 14px;
+}
+
+.discovery-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.discovery-card-bottom strong {
+  font-size: 20px;
+}
+
+.discovery-card-bottom button {
+  background: #fc8019;
+  color: white;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.no-food {
+  padding: 40px;
+  text-align: center;
+  background: white;
+  border-radius: 12px;
+}
+
+.discovery-note {
+  color: #888;
+  font-size: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 950px) {
+  .discovery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .discovery-content {
+    grid-template-columns: 1fr;
+  }
+
+  .discovery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .discovery-hero h1 {
+    font-size: 28px;
+  }
+
+/* FINAL PAYABLE PRICE CALCULATOR */
+
+.price-breakdown {
+  margin-top: 18px;
+  padding: 16px;
+  background: #fff8f2;
+  border: 1px solid #ffe1cc;
+  border-radius: 14px;
+}
+
+.price-breakdown h3 {
+  font-size: 17px;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.price-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 11px 0;
+  font-size: 14px;
+  color: #555;
+}
+
+.price-breakdown hr {
+  border: none;
+  border-top: 1px dashed #e5bda3;
+  margin: 14px 0;
+}
+
+.price-breakdown .discount-text {
+  color: #159447;
+}
+
+.price-breakdown .final-price-row {
+  color: #222;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.affordable-message {
+  color: #168746;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 14px 0;
+}
+
+.unaffordable-message {
+  color: #d13b3b;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 14px 0;
+}
+
+.choose-food-btn {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 9px;
+  background: #fc8019;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.choose-food-btn:disabled {
+  background: #aaa;
+  cursor: not-allowed;
+}
+
+.price-breakdown button:hover:not(:disabled) {
+  background: #e66c0c;
+}
+
+}

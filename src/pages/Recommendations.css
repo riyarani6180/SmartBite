@@ -1,0 +1,62 @@
+
+.recommendations-page {
+  padding: 35px;
+  min-height: 80vh;
+}
+
+.recommendations-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.recommendations-heading h1 {
+  font-size: 30px;
+  color: #fc8019;
+  margin-bottom: 10px;
+}
+
+.recommendations-heading p {
+  color: #777;
+}
+
+.recommendations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 22px;
+}
+
+.recommendation-card {
+  background: white;
+  padding: 22px;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+.recommendation-card:hover {
+  transform: translateY(-5px);
+}
+
+.food-emoji {
+  font-size: 45px;
+  margin-bottom: 12px;
+}
+
+.recommendation-card h3 {
+  color: #333;
+}
+
+.recommendation-card p {
+  color: #666;
+  margin: 8px 0;
+}
+
+.recommendation-card h2 {
+  color: #fc8019;
+}
+
+.recommendation-card span {
+  color: #16803c;
+  font-size: 13px;
+}

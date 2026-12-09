@@ -1,0 +1,269 @@
+
+.group-page {
+  min-height: 100vh;
+  background: #fffaf6;
+  padding: 35px 6%;
+}
+
+.group-hero {
+  text-align: center;
+  padding: 55px 20px;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #ffe4d0, #fff1e6);
+}
+
+.group-hero span,
+.group-results-heading span {
+  color: #e66b12;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  font-size: 13px;
+}
+
+.group-hero h1 {
+  font-size: 38px;
+  margin: 15px 0;
+}
+
+.group-hero p {
+  color: #666;
+}
+
+.group-container {
+  max-width: 1100px;
+  margin: 35px auto;
+}
+
+.group-budget-card {
+  background: linear-gradient(120deg, #fc8019, #ff9d50);
+  color: white;
+  padding: 28px;
+  border-radius: 17px;
+  text-align: center;
+}
+
+.group-budget-card h2 {
+  font-size: 38px;
+  margin: 10px 0;
+}
+
+.members-section,
+.group-mood-section,
+.group-recommendations {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  margin-top: 25px;
+  box-shadow: 0 3px 15px #0000000d;
+}
+
+.members-section > p {
+  color: #777;
+  margin-top: 8px;
+}
+
+.member-form {
+  display: flex;
+  gap: 12px;
+  margin: 22px 0;
+  flex-wrap: wrap;
+}
+
+.member-form input {
+  flex: 1;
+  min-width: 150px;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.member-form button {
+  background: #fc8019;
+  color: white;
+  border: none;
+  padding: 13px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.member-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.member-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  background: #fff8f2;
+  border-radius: 10px;
+}
+
+.member-card > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.member-avatar {
+  font-size: 28px;
+}
+
+.member-card p {
+  color: #777;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.member-card button {
+  background: #ffe6df;
+  color: #c44b26;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+
+.group-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.group-moods button {
+  padding: 12px 18px;
+  border: 1px solid #eee;
+  border-radius: 25px;
+  background: white;
+  cursor: pointer;
+}
+
+.group-moods button.active-mood {
+  background: #fff0e5;
+  color: #e66b12;
+  border-color: #fc8019;
+}
+
+.group-results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.group-results-heading h2 {
+  margin-top: 8px;
+}
+
+.group-results-heading > strong {
+  background: #fff0e5;
+  color: #e66b12;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+.group-food-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.group-food-card {
+  border: 1px solid #eee;
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.group-food-emoji {
+  height: 125px;
+  background: #fff0e5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 60px;
+}
+
+.group-food-details {
+  padding: 16px;
+}
+
+.group-food-details > span {
+  color: #e66b12;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.group-food-details h3 {
+  margin: 8px 0;
+}
+
+.group-food-details p {
+  color: #777;
+  font-size: 13px;
+}
+
+.group-food-details > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 17px;
+}
+
+.group-food-details strong {
+  font-size: 20px;
+}
+
+.group-food-details button {
+  background: #fc8019;
+  color: white;
+  border: none;
+  padding: 9px 15px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.group-empty {
+  padding: 25px;
+  color: #777;
+}
+
+.group-demo-note {
+  color: #888;
+  font-size: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 850px) {
+  .group-food-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .group-page {
+    padding: 20px 4%;
+  }
+
+  .group-hero h1 {
+    font-size: 27px;
+  }
+
+  .member-list,
+  .group-food-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .member-form {
+    flex-direction: column;
+  }
+
+  .group-results-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
