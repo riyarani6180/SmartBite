@@ -1,376 +1,460 @@
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import "./FoodDiscovery.css";
-import { getFoods } from "../services/api";
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
+const STORAGE_KEY = "smartbiteDashboard";
+
+function getRemainingBudget() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (!saved) return 2000;
+
+    const data = JSON.parse(saved);
+    const total = Number(data.total ?? 2000);
+
+    const spent = Array.isArray(data.expenses)
+      ? data.expenses.reduce(
+          (sum, expense) => sum + Number(expense.amount || 0),
+          0
+        )
+      : 0;
+
+    return Math.max(0, total - spent);
+  } catch (error) {
+    console.error("Could not read budget:", error);
+    return 2000;
+  }
+}
+
+const formatMoney = (amount) =>
+  `₹${Number(amount || 0).toLocaleString("en-IN")}`;
 
 function FoodDiscovery() {
-  const [search, setSearch] = useState("");
-  const [selectedCuisine, setSelectedCuisine] = useState("All");
-  const [selectedMood, setSelectedMood] = useState("All");
-  const [maxPrice, setMaxPrice] = useState(300);
-  const [sortOrder, setSortOrder] = useState("low");
+  const [preferences, setPreferences] = useState("");
+  const [budget, setBudget] = useState(getRemainingBudget);
+  const [dietType, setDietType] = useState("Vegetarian");
+  const [topN, setTopN] = useState("5");
 
-  const [foods, setFoods] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [recommendations, setRecommendations] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [searched, setSearched] = useState(false);
 
-  // Track which food's price breakdown is open
-  const [selectedFoodId, setSelectedFoodId] = useState(null);
+  const discoverFood = async (event) => {
+    event.preventDefault();
 
-  // Read remaining personal budget
-  const [remainingBudget] = useState(() => {
-    try {
-      const saved = JSON.parse(
-        localStorage.getItem("smartbiteDashboard")
-      );
-
-      if (!saved) return 700;
-
-      const spent = (saved.expenses || []).reduce(
-        (sum, expense) => sum + Number(expense.amount || 0),
-        0
-      );
-
-      return Number(saved.total ?? 2000) - spent;
-    } catch (error) {
-      console.error("Could not load budget:", error);
-      return 700;
+    if (!preferences.trim()) {
+      setError("Please describe what kind of food you want.");
+      return;
     }
-  });
 
-  // Fetch food items from backend
-  useEffect(() => {
-    const fetchFoods = async () => {
+    if (!Number.isFinite(Number(budget)) || Number(budget) <= 0) {
+      setError("Please enter a valid food budget.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSearched(true);
+    setRecommendations([]);
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/recommend`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          preferences: preferences.trim(),
+          budget: Number(budget),
+          diet_type: dietType === "Any" ? "" : dietType,
+          top_n: Number(topN),
+        }),
+      });
+
+      let data;
+
       try {
-        const data = await getFoods();
-        setFoods(data);
-        setError("");
-      } catch (err) {
-        console.error("Error fetching foods:", err);
-        setError(
-          "Unable to load food items. Please check your backend."
-        );
-      } finally {
-        setLoading(false);
+        data = await response.json();
+      } catch {
+        throw new Error("The server returned an invalid response.");
       }
-    };
 
-    fetchFoods();
-  }, []);
+      if (!response.ok) {
+        throw new Error(
+          data.detail || data.message || "Unable to get recommendations."
+        );
+      }
 
-  // Calculate estimated final payable price
-  const getPriceBreakdown = (food) => {
-    const itemPrice = Number(food.price);
+      if (data.success === false) {
+        throw new Error(
+          data.message || "No recommendations could be generated."
+        );
+      }
 
-    const deliveryFee = 30;
-    const platformFee = 10;
-    const tax = Math.round(itemPrice * 0.05);
+      const results = Array.isArray(data.recommendations)
+        ? data.recommendations
+        : [];
 
-    const discount = itemPrice >= 150 ? 20 : 10;
+      setRecommendations(results);
 
-    const finalPrice =
-      itemPrice +
-      deliveryFee +
-      platformFee +
-      tax -
-      discount;
+      if (results.length === 0) {
+        setError(
+          "No matching food options found. Try increasing your budget or changing your preferences."
+        );
+      }
+    } catch (err) {
+      console.error("Food recommendation error:", err);
 
-    return {
-      itemPrice,
-      deliveryFee,
-      platformFee,
-      tax,
-      discount,
-      finalPrice,
-    };
+      setError(
+        err.message ||
+          "Could not connect to the recommendation server. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // Filter and sort food items
-  const filteredFoods = foods
-    .filter((food) => {
-      const matchesSearch = food.name
-        .toLowerCase()
-        .includes(search.toLowerCase());
-
-      const matchesCuisine =
-        selectedCuisine === "All" ||
-        food.cuisine === selectedCuisine;
-
-      const matchesMood =
-        selectedMood === "All" ||
-        food.mood.toLowerCase() === selectedMood.toLowerCase();
-
-      const matchesPrice = food.price <= maxPrice;
-
-      return (
-        matchesSearch &&
-        matchesCuisine &&
-        matchesMood &&
-        matchesPrice
-      );
-    })
-    .sort((a, b) =>
-      sortOrder === "low"
-        ? a.price - b.price
-        : b.price - a.price
-    );
-
-  // Reset filters
-  function resetFilters() {
-    setSearch("");
-    setSelectedCuisine("All");
-    setSelectedMood("All");
-    setMaxPrice(300);
-    setSortOrder("low");
-    setSelectedFoodId(null);
-  }
-
-  // Loading screen
-  if (loading) {
-    return (
-      <div className="discovery-page">
-        <h2>Loading delicious food... 🍕</h2>
-      </div>
-    );
-  }
-
-  // Error screen
-  if (error) {
-    return (
-      <div className="discovery-page">
-        <h2>{error}</h2>
-        <button onClick={() => window.location.reload()}>
-          Try Again
-        </button>
-      </div>
-    );
-  }
+  const handleRefreshBudget = () => {
+    setBudget(getRemainingBudget());
+    setError("");
+  };
 
   return (
-    <main className="discovery-page">
+    <main className="food-discovery-page">
 
-      {/* HERO */}
-      <section className="discovery-hero">
-        <span>SMART FOOD DISCOVERY</span>
+      {/* HERO SECTION */}
+      <section className="food-discovery-hero">
+        <div className="food-hero-content">
+          <span className="food-hero-tag">
+            SMART FOOD. SMART SPENDING.
+          </span>
 
-        <h1>Find Your Perfect Bite 🍽️</h1>
+          <h1>
+            Discover Food
+            <br />
+            <span>You’ll Love!</span> 🍽️
+          </h1>
 
-        <p>
-          Your cravings, your budget, your choice.
-          Discover food that makes you happy!
-        </p>
+          <p>
+            Tell us what you are craving. Our AI-powered
+            recommendation system helps you discover food
+            that matches your preferences and budget.
+          </p>
 
-        <input
-          type="text"
-          placeholder="🔍 Search for food..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-
-        <p>
-          💰 Your remaining budget: ₹
-          {remainingBudget.toLocaleString("en-IN")}
-        </p>
-      </section>
-
-      <section className="discovery-content">
-
-        {/* FILTER PANEL */}
-        <div className="filter-panel">
-          <h2>Filters</h2>
-
-          <label>Cuisine</label>
-
-          <select
-            value={selectedCuisine}
-            onChange={(e) => setSelectedCuisine(e.target.value)}
-          >
-            <option value="All">All Cuisines</option>
-            <option value="North Indian">North Indian</option>
-            <option value="South Indian">South Indian</option>
-            <option value="Fast Food">Fast Food</option>
-            <option value="Healthy">Healthy</option>
-            <option value="Desserts">Desserts</option>
-          </select>
-
-          <label>Food Mood</label>
-
-          <select
-            value={selectedMood}
-            onChange={(e) => setSelectedMood(e.target.value)}
-          >
-            <option value="All">All Moods</option>
-            <option value="Spicy">🌶️ Spicy</option>
-            <option value="Comfort Food">🍛 Comfort Food</option>
-            <option value="Healthy">🥗 Healthy</option>
-            <option value="Sweet">🍰 Sweet</option>
-          </select>
-
-          <label>Maximum Price: ₹{maxPrice}</label>
-
-          <input
-            type="range"
-            min="50"
-            max="300"
-            step="10"
-            value={maxPrice}
-            onChange={(e) => setMaxPrice(Number(e.target.value))}
-          />
-
-          <label>Sort By</label>
-
-          <select
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value)}
-          >
-            <option value="low">Price: Low to High</option>
-            <option value="high">Price: High to Low</option>
-          </select>
-
-          <button
-            className="reset-btn"
-            onClick={resetFilters}
-          >
-            Reset Filters
-          </button>
+          <div className="food-hero-points">
+            <span>✓ Personalized suggestions</span>
+            <span>✓ Budget-friendly choices</span>
+          </div>
         </div>
 
-        {/* FOOD RESULTS */}
-        <div className="discovery-results">
-
-          <div className="results-heading">
-            <div>
-              <h2>Explore Food</h2>
-              <p>{filteredFoods.length} meals found</p>
-            </div>
+        <div className="food-hero-illustration">
+          <div className="food-hero-circle">
+            🍱
           </div>
 
-          <div className="discovery-grid">
+          <div className="food-hero-floating">
+            <span>Made for you</span>
+            <strong>Yummy + Affordable ✨</strong>
+          </div>
+        </div>
+      </section>
 
-            {filteredFoods.length > 0 ? (
-              filteredFoods.map((food) => {
-                const price = getPriceBreakdown(food);
-                const isExpanded = selectedFoodId === food.id;
-                const isAffordable =
-                  price.finalPrice <= remainingBudget;
+      {/* DISCOVERY FORM */}
+      <section className="food-discovery-container">
+
+        <div className="food-search-heading">
+          <span className="food-section-tag">
+            FIND YOUR NEXT MEAL
+          </span>
+
+          <h2>What are you craving today?</h2>
+
+          <p>
+            Share your food preferences and let SmartBite
+            find suitable options for you.
+          </p>
+        </div>
+
+        <form
+          className="food-discovery-form"
+          onSubmit={discoverFood}
+        >
+
+          <div className="food-preference-group">
+            <label htmlFor="food-preferences">
+              Your food preferences
+            </label>
+
+            <textarea
+              id="food-preferences"
+              value={preferences}
+              onChange={(event) =>
+                setPreferences(event.target.value)
+              }
+              placeholder="Example: I want spicy Indian food, something tasty and affordable for lunch..."
+              rows="4"
+            />
+
+            <span className="food-input-hint">
+              Describe cuisine, taste, meal type or anything you like.
+            </span>
+          </div>
+
+          <div className="food-filter-grid">
+
+            <div className="food-filter-group">
+              <label htmlFor="food-budget">
+                Your available budget (₹)
+              </label>
+
+              <input
+                id="food-budget"
+                type="number"
+                min="1"
+                value={budget}
+                onChange={(event) =>
+                  setBudget(event.target.value)
+                }
+                placeholder="Enter budget"
+              />
+
+              <button
+                className="food-refresh-budget"
+                type="button"
+                onClick={handleRefreshBudget}
+              >
+                ↻ Use remaining weekly budget
+              </button>
+            </div>
+
+            <div className="food-filter-group">
+              <label htmlFor="food-diet">
+                Food preference
+              </label>
+
+              <select
+                id="food-diet"
+                value={dietType}
+                onChange={(event) =>
+                  setDietType(event.target.value)
+                }
+              >
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Non-Vegetarian">
+                  Non-Vegetarian
+                </option>
+                <option value="Any">Any</option>
+              </select>
+            </div>
+
+            <div className="food-filter-group">
+              <label htmlFor="food-count">
+                Number of suggestions
+              </label>
+
+              <select
+                id="food-count"
+                value={topN}
+                onChange={(event) =>
+                  setTopN(event.target.value)
+                }
+              >
+                <option value="3">3 suggestions</option>
+                <option value="5">5 suggestions</option>
+                <option value="8">8 suggestions</option>
+                <option value="10">10 suggestions</option>
+              </select>
+            </div>
+
+          </div>
+
+          <button
+            className="food-discover-button"
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <span className="food-spinner" />
+                Finding your food...
+              </>
+            ) : (
+              <>
+                ✨ Discover My Food
+              </>
+            )}
+          </button>
+
+          {error && (
+            <div className="food-error-message" role="alert">
+              ⚠️ {error}
+            </div>
+          )}
+
+        </form>
+
+        {/* RESULTS */}
+        <section className="food-results-section">
+
+          <div className="food-results-heading">
+            <div>
+              <span className="food-section-tag">
+                PERSONALIZED FOR YOU
+              </span>
+
+              <h2>
+                {searched
+                  ? "Your Food Recommendations"
+                  : "Ready to discover something delicious?"}
+              </h2>
+
+              <p>
+                {searched
+                  ? "Here are the food options returned by your recommendation system."
+                  : "Your recommendations will appear here after you search."}
+              </p>
+            </div>
+
+            {recommendations.length > 0 && (
+              <span className="food-results-count">
+                {recommendations.length} Found
+              </span>
+            )}
+          </div>
+
+          {loading && (
+            <div className="food-loading-state">
+              <div className="food-loading-icon">🍽️</div>
+              <h3>Finding your perfect meal...</h3>
+              <p>
+                SmartBite is matching your preferences with your budget.
+              </p>
+            </div>
+          )}
+
+          {!loading && recommendations.length > 0 && (
+            <div className="food-recommendation-grid">
+
+              {recommendations.map((food, index) => {
+                const similarity = Number(food.similarity || 0);
+                const similarityPercent = Math.round(
+                  similarity <= 1
+                    ? similarity * 100
+                    : similarity
+                );
 
                 return (
-                  <div className="discovery-card" key={food.id}>
+                  <article
+                    className="food-recommendation-card"
+                    key={food.food_id ?? `${food.name}-${index}`}
+                  >
 
-                    <div className="food-emoji">
-                      {food.emoji || "🍽️"}
-                    </div>
-
-                    <div className="discovery-card-details">
-
-                      <span>{food.cuisine}</span>
-
-                      <h3>{food.name}</h3>
-
-                      <p>{food.description || food.mood}</p>
-
-                      <div className="discovery-card-bottom">
-                        <strong>₹{food.price}</strong>
-
-                        <button
-                          onClick={() =>
-                            setSelectedFoodId(
-                              isExpanded ? null : food.id
-                            )
-                          }
-                        >
-                          {isExpanded ? "Hide Price" : "Final Price"}
-                        </button>
+                    <div className="food-card-top">
+                      <div className="food-card-emoji">
+                        {food.diet_type?.toLowerCase().includes("non")
+                          ? "🍗"
+                          : "🥗"}
                       </div>
 
-                      {/* FINAL PAYABLE CALCULATOR */}
-                      {isExpanded && (
-                        <div className="price-breakdown">
+                      <span className="food-match-badge">
+                        {similarityPercent}% match
+                      </span>
+                    </div>
 
-                          <h3>🧾 Order Price Breakdown</h3>
+                    <div className="food-card-content">
 
-                          <div>
-                            <span>Menu Price</span>
-                            <strong>₹{price.itemPrice}</strong>
-                          </div>
+                      <span className="food-card-category">
+                        {food.category || "Food recommendation"}
+                      </span>
 
-                          <div>
-                            <span>Delivery Fee</span>
-                            <strong>₹{price.deliveryFee}</strong>
-                          </div>
+                      <h3>{food.name || "Food item"}</h3>
 
-                          <div>
-                            <span>Platform Fee</span>
-                            <strong>₹{price.platformFee}</strong>
-                          </div>
+                      <p className="food-card-cuisine">
+                        🌍 {food.cuisine || "Cuisine not specified"}
+                      </p>
 
-                          <div>
-                            <span>Estimated Tax (5%)</span>
-                            <strong>₹{price.tax}</strong>
-                          </div>
+                      <div className="food-card-details">
 
-                          <div>
-                            <span>Demo Discount</span>
-                            <strong className="discount-text">
-                              -₹{price.discount}
-                            </strong>
-                          </div>
-
-                          <hr />
-
-                          <div className="final-price-row">
-                            <strong>Final Payable</strong>
-                            <strong>
-                              ₹{price.finalPrice}
-                            </strong>
-                          </div>
-
-                          <p className={
-                            isAffordable
-                              ? "affordable-message"
-                              : "unaffordable-message"
-                          }>
-                            {isAffordable
-                              ? "✅ Fits your remaining budget!"
-                              : "⚠️ Exceeds your remaining budget!"}
-                          </p>
-
-                          <button
-                            className="choose-food-btn"
-                            disabled={!isAffordable}
-                            onClick={() =>
-                              alert(
-                                `${food.name} selected! Estimated payable: ₹${price.finalPrice}`
-                              )
-                            }
-                          >
-                            {isAffordable
-                              ? "Choose This Food"
-                              : "Outside Your Budget"}
-                          </button>
-
+                        <div>
+                          <span>Price</span>
+                          <strong>
+                            {formatMoney(food.price)}
+                          </strong>
                         </div>
-                      )}
+
+                        <div>
+                          <span>Calories</span>
+                          <strong>
+                            {food.calories != null
+                              ? `${food.calories} kcal`
+                              : "Not available"}
+                          </strong>
+                        </div>
+
+                      </div>
+
+                      <div className="food-card-footer">
+                        <span>
+                          {food.diet_type || "Food option"}
+                        </span>
+
+                        <span className="food-budget-friendly">
+                          ✓ Budget checked
+                        </span>
+                      </div>
 
                     </div>
-                  </div>
+                  </article>
                 );
-              })
-            ) : (
-              <div className="no-food">
-                <h3>😕 No food found!</h3>
-                <p>Try changing your search or filters.</p>
+              })}
+
+            </div>
+          )}
+
+          {!loading &&
+            searched &&
+            recommendations.length === 0 &&
+            !error && (
+              <div className="food-empty-state">
+                <span>🍜</span>
+                <h3>No recommendations found</h3>
+                <p>
+                  Try different preferences or increase your budget.
+                </p>
               </div>
             )}
 
+          {!loading && !searched && (
+            <div className="food-initial-state">
+              <div className="food-initial-emoji">🍕</div>
+              <h3>Your next favourite meal is waiting!</h3>
+              <p>
+                Enter your preferences above to get AI-powered
+                food suggestions.
+              </p>
+            </div>
+          )}
+
+        </section>
+
+        {/* SMART TIP */}
+        <div className="food-discovery-tip">
+          <span>💡</span>
+
+          <div>
+            <strong>SmartBite Tip</strong>
+            <p>
+              Choose food based on both your cravings and your
+              available budget. A smart choice is a delicious choice!
+            </p>
           </div>
-
-          <p className="discovery-note">
-            Demo food items and illustrative prices.
-            Charges and discounts are estimates, not live Swiggy data.
-          </p>
-
         </div>
+
       </section>
     </main>
   );

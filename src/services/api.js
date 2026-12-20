@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:5000/api",
+  baseURL: "http://127.0.0.1:8000",
   headers: {
     "Content-Type": "application/json"
   }
@@ -30,14 +30,14 @@ export const getFoodsByBudget = async (amount) => {
   }
 };
 
-// Send message to Ollama AI
+// Send message to SmartBite AI
 export const sendChatMessage = async (message) => {
   try {
     const response = await API.post("/chat", {
-      message: message
+      message
     });
 
-    return response.data.reply;
+    return response.data;
   } catch (error) {
     console.error("Error communicating with SmartBite AI:", error);
     throw error;

@@ -1,0 +1,32 @@
+
+food_id,name,category,cuisine,price,calories,ingredients,diet_type,spice_level,description
+1,Paneer Butter Masala,Main Course,North Indian,180,420,"paneer tomato butter cream",Vegetarian,Medium,Creamy paneer curry
+2,Veg Biryani,Rice,Indian,120,350,"rice vegetables spices",Vegetarian,Medium,Fragrant vegetable biryani
+3,Chicken Biryani,Rice,Indian,180,480,"rice chicken spices",Non-Vegetarian,Medium,Traditional chicken biryani
+4,Masala Dosa,Breakfast,South Indian,80,280,"rice potato lentils",Vegetarian,Medium,Crispy dosa with potato filling
+5,Idli Sambar,Breakfast,South Indian,60,180,"rice lentils vegetables",Vegetarian,Mild,Steamed idli with sambar
+6,Veg Fried Rice,Rice,Chinese,110,320,"rice carrot beans cabbage",Vegetarian,Mild,Stir fried vegetable rice
+7,Chicken Fried Rice,Rice,Chinese,150,410,"rice chicken vegetables",Non-Vegetarian,Medium,Chicken fried rice
+8,Margherita Pizza,Fast Food,Italian,160,450,"cheese tomato basil",Vegetarian,Mild,Classic cheese pizza
+9,Veg Burger,Fast Food,American,90,350,"bun potato lettuce tomato",Vegetarian,Mild,Crispy vegetable burger
+10,Chicken Burger,Fast Food,American,130,430,"bun chicken lettuce cheese",Non-Vegetarian,Medium,Grilled chicken burger
+11,Chole Bhature,Main Course,North Indian,100,500,"chickpeas flour spices",Vegetarian,Medium,Chickpea curry with fried bread
+12,Veg Momos,Snacks,Chinese,70,220,"flour cabbage carrot",Vegetarian,Medium,Steamed vegetable dumplings
+13,Chicken Momos,Snacks,Chinese,100,280,"flour chicken cabbage",Non-Vegetarian,Medium,Chicken dumplings
+14,Aloo Paratha,Breakfast,North Indian,70,300,"wheat potato spices",Vegetarian,Medium,Stuffed potato flatbread
+15,Paneer Roll,Snacks,Indian,110,380,"paneer roti onion spices",Vegetarian,Medium,Paneer wrapped in flatbread
+16,Egg Roll,Snacks,Indian,90,330,"egg roti onion sauce",Non-Vegetarian,Medium,Egg wrapped in flatbread
+17,Plain Maggi,Snacks,Indian,40,250,"noodles spices",Vegetarian,Mild,Quick instant noodles
+18,Cheese Maggi,Snacks,Indian,60,320,"noodles cheese spices",Vegetarian,Mild,Instant noodles with cheese
+19,Greek Salad,Healthy,International,140,220,"cucumber tomato lettuce olives",Vegetarian,Mild,Fresh vegetable salad
+20,Grilled Chicken,Healthy,International,190,350,"chicken herbs vegetables",Non-Vegetarian,Mild,Healthy grilled chicken
+21,Veg Sandwich,Snacks,Continental,70,240,"bread cucumber tomato lettuce",Vegetarian,Mild,Fresh vegetable sandwich
+22,Paneer Sandwich,Snacks,Continental,100,320,"bread paneer cheese vegetables",Vegetarian,Mild,Paneer stuffed sandwich
+23,Dal Rice,Main Course,Indian,80,300,"rice lentils spices",Vegetarian,Mild,Lentil curry served with rice
+24,Rajma Rice,Main Course,North Indian,100,350,"rice kidney beans spices",Vegetarian,Medium,Kidney bean curry with rice
+25,Chicken Thali,Main Course,Indian,180,550,"rice chicken dal vegetables",Non-Vegetarian,Medium,Complete chicken meal
+26,Veg Thali,Main Course,Indian,130,450,"rice dal vegetables roti",Vegetarian,Medium,Complete vegetarian meal
+27,Fruit Bowl,Healthy,International,80,150,"apple banana papaya grapes",Vegetarian,Mild,Mixed fresh fruit bowl
+28,Oats Bowl,Breakfast,International,90,210,"oats milk banana nuts",Vegetarian,Mild,Healthy oats breakfast
+29,Cold Coffee,Beverage,International,80,180,"milk coffee sugar ice",Vegetarian,Mild,Chilled coffee drink
+30,Lemon Juice,Beverage,Indian,40,90,"lemon water sugar",Vegetarian,Mild,Refreshing lemon drink
